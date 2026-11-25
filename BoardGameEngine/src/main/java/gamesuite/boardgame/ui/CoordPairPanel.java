@@ -11,9 +11,9 @@ import java.awt.event.MouseEvent;
 import javax.swing.JPanel;
 
 import gamesuite.core.ui.UIListener;
-import gamesuite.boardgame.model.CoordPairImpl;
-import gamesuite.boardgame.model.GameBoardImpl;
-import gamesuite.boardgame.model.BoardGamePiece;
+import gamesuite.core.model.CoordPairImpl;
+import gamesuite.core.model.GameBoardImpl;
+import gamesuite.core.model.BoardGamePiece;
 
 public class CoordPairPanel extends JPanel {
 

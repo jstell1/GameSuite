@@ -1,26 +1,21 @@
 package gamesuite.chess;
 
-import java.util.Map;
-
 import com.fasterxml.jackson.databind.JsonNode;
 
-import gamesuite.boardgame.control.BoardGameManager;
-import gamesuite.boardgame.model.BoardGamePiece;
-import gamesuite.boardgame.model.BoardGameState;
-import gamesuite.boardgame.model.CoordPairImpl;
-import gamesuite.boardgame.model.GameBoardImpl;
+import gamesuite.core.model.BoardGamePiece;
+import gamesuite.core.model.BoardGameState;
+import gamesuite.core.model.CoordPairImpl;
+import gamesuite.core.model.GameBoardImpl;
 import gamesuite.core.control.GameManager;
 import gamesuite.core.model.GameBoard;
 import gamesuite.core.model.GameState;
 import gamesuite.core.model.rules.Effect;
-import gamesuite.core.model.rules.Updatable;
-import gamesuite.core.model.rules.Updater;
 
 public class ChessPromoteEffect extends Effect {
 
     private GameBoardImpl board;
     private BoardGameState gameState;
-    private BoardGameManager gm;
+    private GameManager gm;
 
     public ChessPromoteEffect() {
         super("chessPromote");
@@ -57,7 +52,7 @@ public class ChessPromoteEffect extends Effect {
 
     @Override 
     public void setGameManager(GameManager gm) {
-        this.gm = (BoardGameManager) gm;
+        this.gm = gm;
     } 
 
     @Override
@@ -72,7 +67,7 @@ public class ChessPromoteEffect extends Effect {
         String team = pos.getPiece().getTeam();
 
 
-        BoardGamePiece piece = this.gm.buildPiece(type, team);
+        BoardGamePiece piece = (BoardGamePiece) this.gm.buildPiece(type, team);
         pos.setPiece(piece);
         this.gameState.addChangedPos(og);
         this.gameState.addChangedPos(pos);

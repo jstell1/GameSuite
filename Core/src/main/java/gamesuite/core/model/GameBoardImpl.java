@@ -1,9 +1,6 @@
-package gamesuite.boardgame.model;
+package gamesuite.core.model;
 
 import java.util.Arrays;
-
-
-import gamesuite.core.model.GameBoard;
 
 
 public class GameBoardImpl implements GameBoard {

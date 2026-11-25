@@ -6,7 +6,6 @@ import java.awt.Graphics;
 import java.awt.Image;
 
 import javax.swing.ImageIcon;
-import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -15,15 +14,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.net.URL;
 import java.util.List;
 import java.util.Map;
 
-import gamesuite.boardgame.model.CoordPairImpl;
-import gamesuite.boardgame.model.BoardGamePiece;
-import gamesuite.boardgame.model.BoardGameState;
-import gamesuite.boardgame.model.BoardGameMove;
-import gamesuite.core.model.GamePiece;
+import gamesuite.core.model.CoordPairImpl;
+import gamesuite.core.model.BoardGamePiece;
+import gamesuite.core.model.BoardGameState;
+import gamesuite.core.model.BoardGameMove;
 import gamesuite.core.model.Player;
 import gamesuite.core.ui.GameBoardUI;
 import gamesuite.core.ui.UIListener;

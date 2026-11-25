@@ -1,10 +1,8 @@
 
-package gamesuite.boardgame.model;
+package gamesuite.core.model;
 
 import java.util.Set;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
-import gamesuite.core.model.GameState;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;

@@ -13,11 +13,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import gamesuite.core.model.Player;
 import gamesuite.core.ui.GameBoardUI;
 import gamesuite.core.ui.UIListener;
-import gamesuite.boardgame.model.CoordPairImpl;
-import gamesuite.boardgame.model.GameBoardImpl;
-import gamesuite.boardgame.model.BoardGamePiece;
-import gamesuite.boardgame.model.BoardGameState;
-import gamesuite.boardgame.model.BoardGameMove;
+import gamesuite.core.model.CoordPairImpl;
+import gamesuite.core.model.GameBoardImpl;
+import gamesuite.core.model.BoardGamePiece;
+import gamesuite.core.model.BoardGameState;
+import gamesuite.core.model.BoardGameMove;
 
 public class GameBoardPanel extends GameBoardUI {
 

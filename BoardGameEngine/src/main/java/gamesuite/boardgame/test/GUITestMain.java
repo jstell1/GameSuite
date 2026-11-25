@@ -1,13 +1,9 @@
 package gamesuite.boardgame.test;
 
-import java.lang.reflect.InvocationTargetException;
-import java.util.concurrent.CountDownLatch;
-
-import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
-import gamesuite.boardgame.model.CoordPairImpl;
-import gamesuite.boardgame.model.GameBoardImpl;
+import gamesuite.core.model.CoordPairImpl;
+import gamesuite.core.model.GameBoardImpl;
 import gamesuite.boardgame.ui.GameBoardPanel;
 
 public class GUITestMain {

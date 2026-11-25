@@ -4,10 +4,12 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import gamesuite.core.model.BoardGameState;
+import gamesuite.core.model.CoordPairImpl;
+import gamesuite.core.model.GameBoardImpl;
 import gamesuite.core.ui.GameBoardFactory;
 import gamesuite.core.ui.GameBoardUI;
 import gamesuite.core.ui.UIListener;
-import gamesuite.boardgame.model.*;
 
 public class GameBoardFactoryImpl implements GameBoardFactory {
 

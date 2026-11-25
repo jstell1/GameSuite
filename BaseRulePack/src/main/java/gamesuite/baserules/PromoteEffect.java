@@ -2,11 +2,10 @@ package gamesuite.baserules;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-import gamesuite.boardgame.control.BoardGameManager;
-import gamesuite.boardgame.model.CoordPairImpl;
-import gamesuite.boardgame.model.GameBoardImpl;
-import gamesuite.boardgame.model.BoardGamePiece;
-import gamesuite.boardgame.model.BoardGameState;
+import gamesuite.core.model.CoordPairImpl;
+import gamesuite.core.model.GameBoardImpl;
+import gamesuite.core.model.BoardGamePiece;
+import gamesuite.core.model.BoardGameState;
 import gamesuite.core.control.GameManager;
 import gamesuite.core.model.GameBoard;
 import gamesuite.core.model.GameState;
@@ -16,7 +15,7 @@ public class PromoteEffect extends Effect {
 
     private GameBoardImpl board;
     private BoardGameState gameState;
-    private BoardGameManager gm;
+    private GameManager gm;
     private String promoteName;
 
     public PromoteEffect() {
@@ -57,7 +56,7 @@ public class PromoteEffect extends Effect {
         CoordPairImpl pos = this.board.getBoardPos(x, y);
         BoardGamePiece piece = pos.getPiece(); 
         String team = piece.getTeam();
-        BoardGamePiece newPiece = this.gm.buildPiece(this.promoteName, team);
+        BoardGamePiece newPiece = (BoardGamePiece) this.gm.buildPiece(this.promoteName, team);
         pos.setPiece(newPiece);
     }
 
@@ -70,6 +69,6 @@ public class PromoteEffect extends Effect {
 
     @Override 
     public void setGameManager(GameManager gm) {
-        this.gm = (BoardGameManager) gm;
+        this.gm = gm;
     }
 }

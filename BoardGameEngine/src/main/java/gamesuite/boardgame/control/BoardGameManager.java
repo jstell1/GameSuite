@@ -1,6 +1,5 @@
 package gamesuite.boardgame.control;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -10,17 +9,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import gamesuite.core.control.GameManager;
-import gamesuite.core.model.GameState;
-import gamesuite.core.model.Move;
-import gamesuite.core.model.PromoteRequester;
+import gamesuite.core.model.*;
 import gamesuite.core.model.rules.Effect;
 import gamesuite.core.model.rules.Updatable;
 import gamesuite.core.model.rules.Updater;
-import gamesuite.boardgame.model.GameBoardImpl;
-import gamesuite.boardgame.model.BoardGamePiece;
-import gamesuite.boardgame.model.BoardGameState;
-import gamesuite.boardgame.model.BoardGameMove;
-import gamesuite.boardgame.model.BoardGamePlayer;
 
 public class BoardGameManager implements GameManager, Updater {
     private MoveController moveController;
@@ -96,7 +88,8 @@ public class BoardGameManager implements GameManager, Updater {
         this.pieceList = list;
     }
     
-    public BoardGamePiece buildPiece(String type, String team) {
+    @Override
+    public GamePiece buildPiece(String type, String team) {
         BoardGamePiece.Builder tmp = this.pieceList.get(type);
         tmp.setTeam(team).setName(team + type);
         return tmp.build();

@@ -1,4 +1,4 @@
-package gamesuite.boardgame.model;
+package gamesuite.core.model;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -6,7 +6,6 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-import gamesuite.core.model.GamePiece;
 import gamesuite.core.model.rules.Action;
 
 

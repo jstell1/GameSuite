@@ -1,6 +1,4 @@
-package gamesuite.boardgame.model;
-
-import gamesuite.core.model.Player;
+package gamesuite.core.model;
 
 public class BoardGamePlayer implements Player {
     private int points;

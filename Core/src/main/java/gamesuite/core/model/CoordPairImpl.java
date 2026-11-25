@@ -1,6 +1,4 @@
-package gamesuite.boardgame.model;
-
-import gamesuite.core.model.CoordPair;
+package gamesuite.core.model;
 
 public class CoordPairImpl implements CoordPair {
     private int x;

@@ -4,37 +4,22 @@ import { Platform } from "react-native";
 
 export const GameContext = createContext({});
 
-// LAN IP of your PC
-const MOBILE_IP = process.env.EXPO_PUBLIC_SERVER_IP;
+// Read from your .env
+const SERVER_HOST = process.env.EXPO_PUBLIC_SERVER_IP;
 
-/*
-Determine protocol
-*/
 const isWeb = Platform.OS === "web";
 
-const httpProtocol =
-  isWeb && typeof window !== "undefined"
-    ? window.location.protocol === "https:" ? "https" : "http"
-    : "http";
+// If it's a local IP (like 192.168...), use standard http/ws
+const isDomain = !SERVER_HOST.includes("192.168") && !SERVER_HOST.includes("localhost");
 
-const wsProtocol =
-  isWeb && typeof window !== "undefined"
-    ? window.location.protocol === "https:" ? "wss" : "ws"
-    : "ws";
+const httpProtocol = isDomain ? "https" : "http";
+const wsProtocol = isDomain ? "wss" : "ws";
 
-/*
-Determine host
-*/
-const host =
-  isWeb && typeof window !== "undefined"
-    ? window.location.host
-    : MOBILE_IP;
+const host = isWeb && typeof window !== "undefined" ? window.location.host : SERVER_HOST;
 
 /*
 Base URLs
 */
 export const API_HOST = `${httpProtocol}://${host}`;
-
 export const WS_HOST = `${wsProtocol}://${host}/ingame`;
-
 export const gamesListURI = `${httpProtocol}://${host}/games`;

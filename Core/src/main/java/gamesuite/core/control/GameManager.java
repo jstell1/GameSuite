@@ -11,6 +11,7 @@ import gamesuite.core.model.GameBoard;
 import gamesuite.core.model.GameState;
 import gamesuite.core.model.Move;
 import gamesuite.core.model.Player;
+import gamesuite.core.model.GamePiece;
 import gamesuite.core.model.PromoteRequester;
 
 public interface GameManager {
@@ -41,4 +42,6 @@ public interface GameManager {
     public void setPromoteRequester(PromoteRequester requester);
     public void setGameId(String gameId);
     public boolean getOverride();
+
+    public GamePiece buildPiece(String type, String team);
 }

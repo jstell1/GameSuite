@@ -2,13 +2,12 @@ package checkers;
 
 import org.junit.jupiter.api.Test;
 
-import gamesuite.boardgame.model.CoordPairImpl;
-import gamesuite.boardgame.model.GameBoardImpl;
-import gamesuite.boardgame.model.BoardGamePiece;
+import gamesuite.core.model.CoordPairImpl;
+import gamesuite.core.model.GameBoardImpl;
+import gamesuite.core.model.BoardGamePiece;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 
 public class GameBoardTest {

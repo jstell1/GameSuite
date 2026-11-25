@@ -1,6 +1,4 @@
-package gamesuite.boardgame.model;
-
-import gamesuite.core.model.Move;
+package gamesuite.core.model;
 
 public class BoardGameMove implements Move {
     int startX, startY;
