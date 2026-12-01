@@ -13,12 +13,9 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import gamesuite.core.control.GameManager;
 import gamesuite.core.control.GameManagerFactory;
+import gamesuite.core.model.*;
 import gamesuite.core.model.rules.*;
-import gamesuite.core.model.CoordPairImpl;
-import gamesuite.core.model.GameBoardImpl;
-import gamesuite.core.model.BoardGamePiece;
-import gamesuite.core.model.BoardGameState;
-import gamesuite.core.model.BoardGamePlayer;
+import gamesuite.core.utils.NodeReaderImpl;
 
 public class BoardGameFactory extends GameManagerFactory {
 
@@ -306,8 +303,10 @@ public class BoardGameFactory extends GameManagerFactory {
         
         BoardGameManager gm = new BoardGameManager(board, game, controller);
         gm.mapSessionPlayer(playerId);
-        gm.setPieceList(this.pieceList);
-
+        DataFactory dataFact = new DataFactoryImpl(this.pieceList);
+        //gm.setPieceList(this.pieceList);
+        gm.setDataFactory(dataFact);
+        gm.setNodeReader(new NodeReaderImpl());
         for(Effect e : extras.values()) {
             e.setGameManager(gm);
         }

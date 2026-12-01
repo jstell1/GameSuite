@@ -10,4 +10,8 @@ public interface Player {
     public String getName();
 
     public Player copy();
+
+    public int getTurn();
+
+    public boolean setUserId(String playerId);
 }

@@ -29,4 +29,17 @@ public interface GameState {
 
     public int getNumPlayers();
 
+    public void resetChangedPos();
+
+    public void setLastJumped(boolean b);
+
+    public boolean addPlayer(Player player);
+
+    public void setBoardInit();
+
+    public Player getPlayerById(String playerId);
+
+    public void setWinnerNum(int i);
+
+    public void setGameOver(boolean b);
 }

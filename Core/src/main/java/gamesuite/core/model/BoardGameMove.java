@@ -46,6 +46,14 @@ public class BoardGameMove implements Move {
 
     public String getPlayerId() { return this.playerId; }
 
+    @Override
+    public Move copy() {
+        BoardGameMove n = new BoardGameMove(this.startX, this.startY, this.endX, this.endY);
+        n.setPlayerId(this.playerId);
+        n.setAction(this.action);
+        return n;
+    }
+
     public int getStartX() { return this.startX; }
 
     public int getStartY() { return this.startY; }

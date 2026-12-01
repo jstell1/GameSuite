@@ -29,7 +29,7 @@ public class HasNoAttacksConst extends Constraint {
     @Override
     public boolean checkMove(JsonNode move) {
         String id = move.get("playerId").asText();
-        BoardGamePlayer p = this.gameState.getPlayerById(id);
+        BoardGamePlayer p = (BoardGamePlayer) this.gameState.getPlayerById(id);
         int playerNum = p.getTurn();
         Set<CoordPairImpl> tmp;
         tmp = this.gameState.getTrackedAttacks(playerNum);

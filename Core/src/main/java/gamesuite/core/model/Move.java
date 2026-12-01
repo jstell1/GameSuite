@@ -15,6 +15,7 @@ public interface Move {
     
     public String getPlayerId();
 
+    public Move copy();
 
 
 }

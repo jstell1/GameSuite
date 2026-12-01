@@ -1,5 +1,8 @@
 package gamesuite.core.utils;
 
-public class NodeReader {
-    
+import com.fasterxml.jackson.databind.JsonNode;
+
+public interface NodeReader {
+
+    public JsonNode getJson(Object obj);
 }

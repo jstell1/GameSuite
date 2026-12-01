@@ -24,6 +24,7 @@ public class BoardGamePlayer implements Player {
         
     }
 
+    @Override
     public boolean setUserId(String id) {
         if(this.userId == null) {
             this.userId = id;
@@ -38,6 +39,7 @@ public class BoardGamePlayer implements Player {
 
     public void setTurn(int num) { this.turn = num; }
 
+    @Override
     public int getTurn() { return this.turn; }
 
     public int addPoints(int num) {

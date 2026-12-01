@@ -5,22 +5,30 @@ import java.util.List;
 import java.util.Map;
 
 import com.fasterxml.jackson.databind.JsonNode;
+//import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import gamesuite.core.control.GameManager;
-import gamesuite.core.model.*;
+import gamesuite.core.model.GamePiece;
+import gamesuite.core.model.GameState;
+import gamesuite.core.model.GameBoard;
+import gamesuite.core.model.Move;
+import gamesuite.core.model.Player;
+import gamesuite.core.model.DataFactory;
+import gamesuite.core.model.PromoteRequester;
 import gamesuite.core.model.rules.Effect;
 import gamesuite.core.model.rules.Updatable;
 import gamesuite.core.model.rules.Updater;
+import gamesuite.core.utils.NodeReader;
 
 public class BoardGameManager implements GameManager, Updater {
     private MoveController moveController;
-    private BoardGameState game;
-    private GameBoardImpl board;
+    private GameState game;
+    private GameBoard board;
     public static final String name = "BoardGameEngine";
     private List<String> sessionPlayerMap;
-    private Map<String, BoardGamePiece.Builder> pieceList;
+    //private Map<String, BoardGamePiece.Builder> pieceList;
     private int[][] attackVectors;
     private Effect turnControl;
     private String ui;
@@ -29,9 +37,11 @@ public class BoardGameManager implements GameManager, Updater {
     private List<Updatable> updatees;
     private JsonNode move;
     private String gameId;
+    private DataFactory dataFactory;
+    private NodeReader nodeReader;
 
     
-    public BoardGameManager(GameBoardImpl board, BoardGameState game, MoveController moveController) {
+    public BoardGameManager(GameBoard board, GameState game, MoveController moveController) {
         this.board = board;
         this.game = game;
         this.moveController = moveController;
@@ -39,6 +49,9 @@ public class BoardGameManager implements GameManager, Updater {
         this.override = false;
     }
 
+    public void setNodeReader(NodeReader reader) {
+        this.nodeReader = reader;
+    }
     public void setUI(String ui) { this.ui = ui; }
   
     @Override
@@ -84,15 +97,19 @@ public class BoardGameManager implements GameManager, Updater {
         return false;
     }
 
-    public void setPieceList(Map<String, BoardGamePiece.Builder> list) {
-        this.pieceList = list;
+    public void setDataFactory(DataFactory dataFactory) {
+        this.dataFactory = dataFactory;
     }
+
+    //public void setPieceList(Map<String, BoardGamePiece.Builder> list) {
+    //    this.pieceList = list;
+    //}
     
     @Override
     public GamePiece buildPiece(String type, String team) {
-        BoardGamePiece.Builder tmp = this.pieceList.get(type);
-        tmp.setTeam(team).setName(team + type);
-        return tmp.build();
+        //BoardGamePiece.Builder tmp = this.pieceList.get(type);
+        //tmp.setTeam(team).setName(team + type);
+        return this.dataFactory.createGamePiece(type, team);//tmp.build();
     }
 
     public void mapSessionPlayer(String sessionId) {
@@ -117,7 +134,6 @@ public class BoardGameManager implements GameManager, Updater {
         }
 
         move.put("playerId", playerId);
-
         
 
         boolean result = this.moveController.gameCheck(move); 
@@ -165,13 +181,13 @@ public class BoardGameManager implements GameManager, Updater {
        
     }
 
-    public boolean addPlayer(BoardGamePlayer player) {
+    public boolean addPlayer(Player player) {
         mapSessionPlayer(player.getUserId());
         return this.game.addPlayer(player);
     }
 
     public boolean addPlayer(String name) {
-        BoardGamePlayer player = new BoardGamePlayer(name, getTurn());
+        Player player = this.dataFactory.createPlayer(name, getTurn(), 0);//new BoardGamePlayer(name, getTurn());
         return this.game.addPlayer(player);
     }
 
@@ -181,13 +197,13 @@ public class BoardGameManager implements GameManager, Updater {
 
     public String getBoardString() { return this.board.toString(); }
 
-    public BoardGamePlayer getWinner() { 
+    public Player getWinner() {
         if(this.game.getWinner() != null) 
             return this.game.getWinner();
         return null; 
     }
 
-    public GameBoardImpl getBoard() { return this.board; }
+    public GameBoard getBoard() { return this.board; }
 
     public boolean gameOver() {
         if(this.game.getWinner() != null)
@@ -212,7 +228,7 @@ public class BoardGameManager implements GameManager, Updater {
         return this.sessionPlayerMap;
     }
 
-    public BoardGameState quitGame(String playerId) {
+    public GameState quitGame(String playerId) {
 
         int playerNum = this.game.getPlayerById(playerId).getTurn();
         if(this.game.getWinner() == null) {
@@ -226,8 +242,8 @@ public class BoardGameManager implements GameManager, Updater {
 
     @Override
     public JsonNode getGameStateJson() {
-        ObjectMapper mapper = new ObjectMapper();
-        JsonNode json = mapper.valueToTree(this.game);
+        //ObjectMapper mapper = new ObjectMapper();
+        JsonNode json = this.nodeReader.getJson(this.game);//mapper.valueToTree(this.game);
         return json;
     }
 
@@ -243,16 +259,16 @@ public class BoardGameManager implements GameManager, Updater {
 
     @Override
     public JsonNode joinGame(String player, String playerId) {
-        BoardGamePlayer p = new BoardGamePlayer(player, 0);
+        Player p = this.dataFactory.createPlayer(player, 2, 0);//new BoardGamePlayer(player, 0);
         p.setUserId(playerId);
-        p.setTurn(2);
+        //p.setTurn(2);
         if(p != null) {
 
             boolean added = addPlayer(p);
             if(added) {
                 initBoard();
-                ObjectMapper mapper = new ObjectMapper();
-                JsonNode b = mapper.valueToTree(this.board.getBoard());
+                //ObjectMapper mapper = new ObjectMapper();
+                JsonNode b = this.nodeReader.getJson(this.board.getBoard());//mapper.valueToTree(this.board.getBoard());
                 return b;
             }
         }
@@ -294,7 +310,7 @@ public class BoardGameManager implements GameManager, Updater {
         String sessionId = this.sessionPlayerMap.get(turn - 1);
         u.update(node);
         this.override = false;
-        BoardGameMove move = new BoardGameMove(this.move.get("startX").asInt(), this.move.get("startY").asInt(), this.move.get("endX").asInt(), this.move.get("endY").asInt());
+        Move move = this.dataFactory.createMove(this.move.get("startX").asInt(), this.move.get("startY").asInt(), this.move.get("endX").asInt(), this.move.get("endY").asInt());
         ObjectNode m = mapper.valueToTree(move);
         m.put("promote", type);
         this.move = null;

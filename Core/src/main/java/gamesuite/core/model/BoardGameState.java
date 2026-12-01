@@ -126,6 +126,8 @@ public class BoardGameState implements GameState {
     }
 
     public boolean getLastJumped() { return this.lastJumped; }
+
+    @Override
     public void setLastJumped(boolean lastJumped) { this.lastJumped = lastJumped; }
 
     
@@ -147,12 +149,14 @@ public class BoardGameState implements GameState {
 
     public boolean isGameOver() { return this.gameOver; }
 
+    @Override
     public void setGameOver(boolean gameOver) { 
             this.gameOver = gameOver; 
     }
 
     public boolean isBoardInit() { return this.boardInit; }
 
+    @Override
     public void setBoardInit() { 
         if(this.boardInit) {
             throw new IllegalStateException("game already initialized");
@@ -217,7 +221,8 @@ public class BoardGameState implements GameState {
         return null;
     }
 
-    public BoardGamePlayer getPlayerById(String id) {
+    @Override
+    public Player getPlayerById(String id) {
         
         if(this.player1.getUserId().equals(id))
             return this.player1;
@@ -256,6 +261,7 @@ public class BoardGameState implements GameState {
         this.changedPos.add(pos);
     }
 
+    @Override
     public void resetChangedPos() { this.changedPos = new ArrayList<>(); }
 
     public boolean getDraw() { return this.isDraw; }
@@ -265,6 +271,7 @@ public class BoardGameState implements GameState {
     public BoardGamePlayer getWinner() { return this.winner; }
 
 
+    @Override
     public void setWinnerNum(int playerNum) { 
         checkPlayerTurnRange(playerNum);
         if(playerNum == 1)
@@ -307,17 +314,18 @@ public class BoardGameState implements GameState {
         this.justKinged.clear();
     }
 
-    public boolean addPlayer(BoardGamePlayer player) {
+    @Override
+    public boolean addPlayer(Player player) {
         Objects.requireNonNull(player, "player");
         if(this.player1 == null) {
-            this.player1 = player;
+            this.player1 = (BoardGamePlayer) player;
             this.numPlayers++;
             return true;
         }
         if(this.player2 != null) {
             throw new IllegalStateException("once player 2 is set they cannot be changed");
         }
-        this.player2 = player;
+        this.player2 = (BoardGamePlayer) player;
         this.numPlayers++;
         return true;
     }
