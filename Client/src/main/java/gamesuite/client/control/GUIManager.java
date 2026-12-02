@@ -53,7 +53,7 @@ public class GUIManager implements GameUI, UIListener {
     }
 
     public void setPlayerTurn(int playerTurn) {
-        this.gui.setPlayerTurn(playerTurn);
+        this.main.setPlayerTurn(playerTurn);
     }
 
     public void setGameGUI(GameGUI gui) {
@@ -78,6 +78,9 @@ public class GUIManager implements GameUI, UIListener {
     }
 
     public int getPlayerTurn() {
+        if(this.main.isEnabled()) {
+            return this.main.getPlayerTurn();
+        }
         return this.gui.getPlayerTurn();
     }
 
@@ -107,11 +110,12 @@ public class GUIManager implements GameUI, UIListener {
     @Override
     public void initActiveList(String game) {
         SwingUtilities.invokeLater(() -> {
-            Map<String, String> tmp = this.main.getGamesMap();
-            this.main.closeWindow();
-            this.gui.setGame(game);
-            this.gui.setGamesMap(tmp);
-            this.gui.activate();
+            //Map<String, String> tmp = this.main.getGamesMap();
+            //this.main.closeWindow();
+            this.main.setGame(game);
+            //this.main.setGamesMap(tmp);
+            //this.gui.activate();
+            //this.main.activateJoinList();
             new Thread(() -> {
                 this.gm.getActiveGames(game);
             }).start();
@@ -137,10 +141,11 @@ public class GUIManager implements GameUI, UIListener {
         
         SwingUtilities.invokeLater(()->{
 
-            GameGUI old = this.gui;
-            int turn = old.getPlayerTurn();
-            old.disableGUI();
-            old.closeWindow();
+            //GameGUI old = this.gui;
+            int turn = getPlayerTurn();//old.getPlayerTurn();
+            //old.disableGUI();
+            //old.closeWindow();
+            this.main.closeWindow();
             this.gui = new GameGUI(boardUI, this);
             this.gui.setPlayerTurn(turn);
             System.out.println(this.gui.getPlayerTurn());
@@ -155,8 +160,9 @@ public class GUIManager implements GameUI, UIListener {
     public void setGameId(String gameId) {
         if(gameId != null) {
             SwingUtilities.invokeLater(() -> {
-                this.gui.disableGUI();
-                this.gui.setGameOverLabel("GameId: " + gameId);
+                this.main.disableGUI();
+                //this.gui.setGameOverLabel("GameId: " + gameId);
+                this.main.setTurnLabel("GameId: " + gameId);
             });
         }
     }
@@ -230,7 +236,8 @@ public class GUIManager implements GameUI, UIListener {
 
     public void setActiveGamesList(String[] list) {
         SwingUtilities.invokeLater(() -> {
-            this.gui.setActiveGamesList(list);
+            //this.gui.setActiveGamesList(list);
+            this.main.setJoinList(list);
         });
     }
 
