@@ -1,8 +1,9 @@
 import {useContext, useEffect, useRef, useState} from "react";
 import {API_HOST, GameContext} from "../../Global";
-import {Button, Image, Dimensions, Platform, Pressable, StyleSheet, Text, View, Modal, FlatList} from "react-native";
-
-
+import {Button, Image, Dimensions, Platform, Pressable, StyleSheet, Animated, Text, View, Modal, FlatList} from "react-native";
+//import { GestureHandler } from 'expo';
+import { GestureDetector, usePinchGesture, usePanGesture, useSimultaneousGestures, GestureHandlerRootView } from 'react-native-gesture-handler';
+import Reanimated, { useSharedValue, useAnimatedStyle } from 'react-native-reanimated';
 
 const { width } = Dimensions.get('window');
 const BOARD_SIZE = Platform.OS === "web" ? Math.min(width * 0.8, 480) : width;
@@ -14,6 +15,24 @@ const INNER_SIZE = BOARD_SIZE - 2*BORDER;
 const squareSize = 82*SCALE;
 
 export default function StaticGameBoard({navigation, route}) {
+
+    const { resetGame } = useContext(GameContext);
+    const MIN_SCALE = 0.5; // furthest zoom out
+    const MAX_SCALE = 8;   // furthest zoom in
+
+// Keeps a number between min and max
+    function clamp(num, min, max) {
+        'worklet'; // runs on the UI thread with the gestures
+        return Math.min(Math.max(num, min), max);
+    }
+
+// Stops the board from being dragged past its edge
+    function clampOffset(offset, zoom) {
+        'worklet';
+        const limit = Math.max(0, (BOARD_SIZE * (zoom - 1)) / 2);
+        return clamp(offset, -limit, limit);
+    }
+
     const { teamNames } = useContext(GameContext);
     const {gameBoard, setGameBoard } = useContext(GameContext);
     const { resetSocket} = useContext(GameContext);
@@ -75,33 +94,20 @@ export default function StaticGameBoard({navigation, route}) {
     }, [gameBoard]);
 
 
+    // Runs whenever this screen is closed: Home button or Android back
+    useEffect(
+        () => navigation.addListener('beforeRemove', resetGame),
+        [navigation, resetGame]
+    );
+
+// The Home button only needs to navigate
     useEffect(() => {
         navigation.setOptions({
             headerLeft: () => (
-                <Button
-                    title="Home"
-                    onPress={async () => {
-                        await ws.current.close();
-
-                        //await resetSocket();
-                        await navigation.popToTop();
-                        playerTurn.current = 0;
-                        setGame(null);
-                        setGameBoard(null);
-                        setGameUI("");
-                        setSelectedIndex(null);
-                        setGameChoice("");
-                        setBoardUI("");
-                        team1.current = new Map();
-                        team2.current = new Map();
-
-                        setCurrGameId("Create or Join Game");
-                        over.current = false;
-                    }}
-                />
-            )
+                <Button title="Home" onPress={() => navigation.popToTop()} />
+            ),
         });
-    }, [navigation, resetSocket]);
+    }, [navigation]);
 
     useEffect(() => {
         //console.log("updating board");
@@ -196,6 +202,48 @@ export default function StaticGameBoard({navigation, route}) {
             // console.log("sent");
         }
     }
+
+    const scale = useSharedValue(1);      // current zoom
+    const startScale = useSharedValue(1); // zoom when pinch began
+    const x = useSharedValue(0);          // current shift
+    const y = useSharedValue(0);
+    const startX = useSharedValue(0);     // shift when drag began
+    const startY = useSharedValue(0);
+
+    // Two fingers: zoom
+    const pinch = usePinchGesture({
+        onActivate: () => {
+            startScale.value = scale.value;
+        },
+        onUpdate: (e) => {
+            scale.value = clamp(startScale.value * e.scale, MIN_SCALE, MAX_SCALE);
+            x.value = clampOffset(x.value, scale.value);
+            y.value = clampOffset(y.value, scale.value);
+        },
+    });
+
+    // Drag: move around the zoomed board
+    const pan = usePanGesture({
+        minDistance: 10, // small wobbles still count as taps
+        onActivate: () => {
+            startX.value = x.value;
+            startY.value = y.value;
+        },
+        onUpdate: (e) => {
+            x.value = clampOffset(startX.value + e.translationX, scale.value);
+            y.value = clampOffset(startY.value + e.translationY, scale.value);
+        },
+    });
+
+    const gestures = useSimultaneousGestures(pinch, pan);
+
+    const zoomStyle = useAnimatedStyle(() => ({
+        transform: [
+            { translateX: x.value },
+            { translateY: y.value },
+            { scale: scale.value },
+        ],
+    }));
     return (
         <View style={styles.container}>
             <Modal
@@ -232,8 +280,10 @@ export default function StaticGameBoard({navigation, route}) {
             </Modal>
 
             <Text>{gameTurn}</Text>
-            <View style={{width: BOARD_SIZE, height: BOARD_SIZE}}>
 
+            <GestureDetector gesture={gestures}>
+            <View style={{width: BOARD_SIZE, height: BOARD_SIZE, overflow:'hidden'}} collapsable={false}>
+                <Reanimated.View style={[{ width: BOARD_SIZE, height: BOARD_SIZE }, zoomStyle]}>
                 <Image
                     style={{width: BOARD_SIZE, height: BOARD_SIZE}}
                     source={{
@@ -258,8 +308,9 @@ export default function StaticGameBoard({navigation, route}) {
                         })
                     ): <Text>Loading...</Text>}
                 </View>
+                </Reanimated.View>
             </View>
-
+            </GestureDetector>
 
         </View>
     );

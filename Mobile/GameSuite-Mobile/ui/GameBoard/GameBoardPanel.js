@@ -6,12 +6,30 @@ import {
   Pressable, Dimensions,
   Platform } from 'react-native';
 import { GameContext } from '../../Global';
+import { GestureDetector, usePinchGesture, usePanGesture, useSimultaneousGestures, GestureHandlerRootView } from 'react-native-gesture-handler';
+import Reanimated, { useSharedValue, useAnimatedStyle } from 'react-native-reanimated';
 
 const { width } = Dimensions.get('window');
 const BOARD_SIZE = Platform.OS === "web" ? Math.min(width * 0.8, 480) : width;
 const squareSize = BOARD_SIZE / 8;
 
 export default function GameBoardPanel({navigation, route}) {
+    const { resetGame } = useContext(GameContext);
+    const MIN_SCALE = 0.5; // furthest zoom out
+    const MAX_SCALE = 8;   // furthest zoom in
+
+// Keeps a number between min and max
+    function clamp(num, min, max) {
+        'worklet'; // runs on the UI thread with the gestures
+        return Math.min(Math.max(num, min), max);
+    }
+
+// Stops the board from being dragged past its edge
+    function clampOffset(offset, zoom) {
+        'worklet';
+        const limit = Math.max(0, (BOARD_SIZE * (zoom - 1)) / 2);
+        return clamp(offset, -limit, limit);
+    }
   const {gameBoard , setGameBoard} = useContext(GameContext);
   const { resetSocket} = useContext(GameContext);
   const [board,setBoard] = useState(null); //() => initBoardData(gameBoard));
@@ -44,26 +62,21 @@ export default function GameBoardPanel({navigation, route}) {
   }, [gameBoard]);
 
   //setBoard(() => initBoardData());
-  
-  useEffect(() => {
-    navigation.setOptions({
-      headerLeft: () => (
-        <Button
-          title="Home"
-          onPress={async () => {
-            await ws.current.close();
-            
-            //await resetSocket();
-            await navigation.popToTop();
-            playerTurn.current = 0;
-            setGame(null);
-            setGameBoard(null);
-            setCurrGameId("Create or Join Game");
-          }}
-        />
-      )
-    });
-  }, [navigation, resetSocket]);
+
+    // Runs whenever this screen is closed: Home button or Android back
+    useEffect(
+        () => navigation.addListener('beforeRemove', resetGame),
+        [navigation, resetGame]
+    );
+
+// The Home button only needs to navigate
+    useEffect(() => {
+        navigation.setOptions({
+            headerLeft: () => (
+                <Button title="Home" onPress={() => navigation.popToTop()} />
+            ),
+        });
+    }, [navigation]);
 
   useEffect(() => {
     //console.log("updating board");
@@ -155,10 +168,54 @@ export default function GameBoardPanel({navigation, route}) {
     }
   }
 
+    const scale = useSharedValue(1);      // current zoom
+    const startScale = useSharedValue(1); // zoom when pinch began
+    const x = useSharedValue(0);          // current shift
+    const y = useSharedValue(0);
+    const startX = useSharedValue(0);     // shift when drag began
+    const startY = useSharedValue(0);
+
+    // Two fingers: zoom
+    const pinch = usePinchGesture({
+        onActivate: () => {
+            startScale.value = scale.value;
+        },
+        onUpdate: (e) => {
+            scale.value = clamp(startScale.value * e.scale, MIN_SCALE, MAX_SCALE);
+            x.value = clampOffset(x.value, scale.value);
+            y.value = clampOffset(y.value, scale.value);
+        },
+    });
+
+    // Drag: move around the zoomed board
+    const pan = usePanGesture({
+        minDistance: 10, // small wobbles still count as taps
+        onActivate: () => {
+            startX.value = x.value;
+            startY.value = y.value;
+        },
+        onUpdate: (e) => {
+            x.value = clampOffset(startX.value + e.translationX, scale.value);
+            y.value = clampOffset(startY.value + e.translationY, scale.value);
+        },
+    });
+
+    const gestures = useSimultaneousGestures(pinch, pan);
+
+    const zoomStyle = useAnimatedStyle(() => ({
+        transform: [
+            { translateX: x.value },
+            { translateY: y.value },
+            { scale: scale.value },
+        ],
+    }));
+
   return (
     <View style={styles.container}>
       <Text>{gameTurn}</Text>
-      <View style={styles.board}>
+        <GestureDetector gesture={gestures}>
+      <View style={styles.board} collapsable={false}>
+          <Reanimated.View style={[styles.board,zoomStyle]}>
         {board
          ? board.map((rowArr, row) =>
           rowArr.map((piece, col) => {  
@@ -175,7 +232,9 @@ export default function GameBoardPanel({navigation, route}) {
             );
           })
         ): <Text>Loading..</Text>}
+        </Reanimated.View>
       </View>
+        </GestureDetector>
     </View>
   );
 }
@@ -229,6 +288,7 @@ const styles = StyleSheet.create({
     //aspectRatio: 1,
     flexDirection: "row",
     flexWrap: "wrap",
+    overflow:'hidden'
   },
   square: {
     height: squareSize,

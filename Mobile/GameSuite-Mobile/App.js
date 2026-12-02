@@ -18,6 +18,7 @@ import HomeScreen from './ui/HomeScreen';
 import { GameContext, API_HOST, WS_HOST, gamesListURI } from './Global';
 import GamesScreen from './ui/GamesScreen';
 import ActiveGamesScreen from './ui/ActiveGamesScreen';
+import { GestureDetector, usePinchGesture, usePanGesture, useSimultaneousGestures, GestureHandlerRootView } from 'react-native-gesture-handler';
 
 const listeners = {};
 const Stack = createNativeStackNavigator();
@@ -43,7 +44,19 @@ export function publish(eventType, data) {
 
 export const registry = { GameBoardPanel, StaticGameBoard }
 export default function App() {
-
+    const resetGame = useCallback(() => {
+        ws.current?.close();
+        playerTurn.current = 0;
+        setGame(null);
+        setGameBoard(null);
+        setGameUI("");       // stops the jump back to the old board
+        setGameTurn("");     // clears the winner message
+        setGameChoice("");
+        setTeamNames([]);
+        setPromoteList(null);
+        setIsClickable(false);
+        setCurrGameId("Create or Join Game");
+    }, []);
   const ajv = useRef(new Ajv());
   const ws = useRef(null);
   const sessionId = useRef(null);
@@ -220,6 +233,7 @@ export default function App() {
   }, []);
 
   return (
+      <GestureHandlerRootView style={{flex: 1}}>
     <GameContext.Provider value={{ ws, playerTurn,
                                   currGameId,setCurrGameId, 
                                   isClickable, setIsClickable, 
@@ -234,7 +248,8 @@ export default function App() {
                                     gameUI, setGameUI,
                                   gameGroup,
                                     teamNames, setTeamNames,
-                                    promoteList, setPromoteList
+                                    promoteList, setPromoteList,
+                                    resetGame
                                 }}>
       <NavigationContainer>
         <Stack.Navigator
@@ -251,6 +266,7 @@ export default function App() {
         </Stack.Navigator>
       </NavigationContainer>
     </GameContext.Provider>
+      </GestureHandlerRootView>
   );
 }
 
