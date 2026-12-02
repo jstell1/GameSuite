@@ -272,7 +272,7 @@ function Square({ row, col, piece, onPress, highlighted }) {
             onPress={() => onPress(row, col)}
             style={[
                 styles.square,
-                {left: col*squareSize, top:row*squareSize},
+                {left: col*squareSize-1, top:row*squareSize-1},
                 highlighted && styles.yellow,
             ]}
         >
@@ -281,8 +281,8 @@ function Square({ row, col, piece, onPress, highlighted }) {
                     source={{uri: piece}}
                     style={{
                         position: "absolute",
-                        left: 3*SCALE,
-                        top: 5*SCALE,
+                        left: 6*SCALE,
+                        top: 6*SCALE,
                          width: 70*SCALE,
                         height: 70*SCALE
                     }}
